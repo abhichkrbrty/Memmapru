@@ -1,10 +1,24 @@
-# Engineering continuity: from conversation capture to managed context
+# MemMapRu — making persistent intelligence observable
 
-[MemMapRu overview](../README.md) · [History and status](implementation-status.md) · [Software-engineering portfolio](https://github.com/abhichkrbrty/abhichkrbrty/blob/main/docs/software-engineering.md)
+[Project](../README.md) · [Related research](research-context.md) · [History and status](implementation-status.md)
 
-The problem I wanted to address was familiar from using conversational systems over time: the useful information was present somewhere, but the application did not have a clear account of what should survive the current exchange. A transcript records an interaction. It does not, by itself, provide a trustworthy memory interface.
+<a id="engineering-continuity-from-conversation-capture-to-managed-context"></a>
 
-MemMapRu explored how to make that interface explicit. The early setting was a browser extension, where capture, local persistence, user interaction, and the next outbound message could be studied together. The larger design concern reappears in KalRu and Ruru: how should an application preserve continuity while keeping identity, provenance, corrections, and model interpretation under control?
+## The motivating question
+
+A useful assistant needs continuity, but continuity is more than access to old text. What should survive an interaction? What becomes obsolete? How should a correction change future behavior? And how can the person see and govern those changes?
+
+MemMapRu's original proposal investigated externalized, user-governed memory. It also proposed studying acceptance/rejection/editing as signals about retention preferences. The browser setting was a research instrument: it placed candidate memory, selection, persistence, and context application beside a real conversation so those operations could be examined together.
+
+The implemented prototype made that hypothesis concrete. Separate stored turns, memory selections, and context states allow a suggestion to be dismissed without rewriting the source conversation. A context item can be applied visibly rather than becoming an unexplained hidden influence. Later local extraction changed the candidate-generation mechanism while retaining application control over state.
+
+This is a demonstrated separation of operations, not a completed study of trust, recall, or long-term usefulness. The founding governance ambition is also stronger than a universal approval guarantee: current source includes initial default memory selection in some states. [Comparative context](research-context.md) places the work beside existing memory research and frameworks without inventing a quality advantage.
+
+## Connection to KalRu and Ruru
+
+The related application work asks the same continuity questions at a different trust boundary. Ruru retains structured personal context with ownership, provenance, source classes, and corrections; bounded updates pass validation. KalRu's memory/knowledge/learning separation provides an architectural place for those different responsibilities.
+
+The browser prototype, core memory/adapter, and Ruru product context are separate implementations. Their relationship is a shared architectural concern, not evidence of direct migration or a deployed combined memory service. The following sections describe how the ideas were translated into specific mechanisms and where that translation remains incomplete.
 
 ## Four things that should not be collapsed into one prompt
 
@@ -36,7 +50,7 @@ This was useful engineering work because it exposed where a conceptual memory sy
 
 Later work integrated WebLLM through lazy browser-engine initialization. The extraction wrapper tries the local model path and can fall back to rule-based extraction. This lets richer interpretation remain optional rather than turning model startup or inference into the only way to maintain context.
 
-Running inference in the browser changes the processing boundary, but it does not imply zero installation-time downloads or universal offline operation. Model availability, WebGPU support, page behavior, and extension compatibility still need qualification. Historical notes report successful local extraction and context application; this publication did not rerun the extension in a current browser.
+Running extraction in the browser avoids an added remote extraction step. Selected context inserted into an outbound message still follows the chat application’s provider boundary. Local inference also does not imply zero installation-time downloads or universal offline operation. Model availability, WebGPU support, page behavior, and extension compatibility still need qualification. Historical notes report successful local extraction and context application; this publication did not rerun the extension in a current browser.
 
 The more general lesson is independent of the extractor. A model-generated suggestion is still a suggestion. It needs explicit storage, lifecycle, and application rules after inference has finished.
 

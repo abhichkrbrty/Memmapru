@@ -1,52 +1,54 @@
 # MemMapRu
 
-**Application memory, context selection, and continuity across conversations**
-Research and engineering by [Abhi Chakraborty](https://github.com/abhichkrbrty).
+**Investigating persistent and evolving intelligence**
 
-A long conversation can contain useful preferences, corrections, and decisions without giving an application a dependable way to use them later. Saving more messages does not solve that problem by itself. The application still has to decide what to retain, how to scope it, and when to apply it.
+What should an intelligent application retain from experience—and how can a person understand and change what it remembers?
 
-I began MemMapRu by exploring that gap in a browser extension: capture conversation turns, persist them locally, expose memory and context controls, and make selected context visible in the next message. The work made continuity an explicit application responsibility. It also provides an early example of the history/context/authority distinctions that matter in the later KalRu and Ruru architecture.
+I began MemMapRu with the hypothesis that memory should be an observable, governed layer outside a model. A conversation can contain enduring preferences, corrections, goals, and constraints, but its transcript does not determine which remain relevant or how they should affect another interaction.
 
-[Memory engineering case study](docs/memory-engineering.md) · [Implementation history and status](docs/implementation-status.md) · [KalRu/Ruru persistent context](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/memory-and-context.md).
+[Memory research](docs/memory-engineering.md) · [Related research and frameworks](docs/research-context.md) · [Implementation history](docs/implementation-status.md)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/memory-lifecycle-dark.svg">
+  <img alt="MemMapRu separates experience, candidate memory, active context and corrected retained state; application controls govern what is applied" src="assets/memory-lifecycle-light.svg">
+</picture>
+
+*Memory is a lifecycle, not only a larger context window. The diagram expresses the research design; implementation and planned behavior are distinguished below.*
+
+<a id="from-a-conversation-log-to-usable-context"></a>
+<a id="how-this-connects-to-kalru-and-ruru"></a>
 <a id="memmapru--historical-memory-system-design"></a>
+<a id="scope-and-current-status"></a>
 <a id="verified-related-implementation"></a>
 
-## From a conversation log to usable context
+## The idea: remembering should be inspectable
 
-The original proposal separated raw conversation capture from candidate memories and from the context a user chose to apply. The committed prototype developed that into distinct persisted state: turns, memory selections, suggested context, active context, and dismissed candidates. A visible context block could then be inserted into the composer on send.
+A transcript records an interaction. A context window supplies material for the present computation. Retrieval chooses records. Persistent structured memory adds identity, relevance, provenance, and change over time. Training changes model parameters. These mechanisms can cooperate without being interchangeable.
 
-That separation matters when information changes. A suggestion can be dismissed without deleting the conversation that produced it. An active item can be removed without pretending the earlier message never existed. The source also contains initial default memory selection, so the design should not be read as a guarantee that every retained item always required an individual approval click.
+The original proposal also asked whether accepting, rejecting, or editing a suggested memory could reveal what users wanted an assistant to retain. That was a research hypothesis about control and longitudinal interaction; a completed user study has not been established.
 
-```mermaid
-flowchart TB
-    T[Conversation turns captured from the page] --> L[Browser-local session storage]
-    L --> M[Memory candidates and selection state]
-    L --> X[Context extraction]
-    X --> S[Suggested context]
-    S --> A[Active context]
-    S --> D[Dismissed suggestions]
-    M --> C[Visible context block on send]
-    A --> C
-    U[User controls] --> M
-    U --> A
-    U --> D
-```
+## Turning the hypothesis into a prototype
 
-*The browser prototype stores turns, selections, and context states separately. This is a local extension flow, not a diagram of a deployed shared memory service.*
+The browser extension made the question tangible alongside an existing chat. I implemented turn capture and local persistence, separate memory selections, suggested/active/dismissed context, and visible context applied to an outbound message. Later work added browser-local model extraction with a rule fallback.
 
-Later work added browser-local model extraction using WebLLM, with a rule-based fallback in the extraction path. This explored a useful division of responsibility: a model could propose context, while explicit state and interface controls governed how that context was retained and applied.
+This showed how memory operations can be separated from inference and exposed through an interface. It did not establish better long-term recall or trust than another memory system. Initial default selection in some source paths also limits an unconditional claim that every retained item always required individual approval.
 
-## How this connects to KalRu and Ruru
+## From local memory to application continuity
 
-The later runtime addresses continuity inside an authenticated application rather than a page extension. Ruru stores canonical conversations and structured personal context in PostgreSQL, records provenance and corrections, and separates inferred candidates from direct user statements. A bounded learner can update context after response delivery without making that update a prerequisite for the answer.
+The related KalRu/Ruru work applies these concerns inside an authenticated product. Structured personal context has provenance, status, confirmation/correction behavior, and validated updates. Direct user statements and inferred candidates retain different authority.
 
-These are **separate implementations with different storage and trust boundaries**. The extension is not asserted to have been migrated into, or deployed as a service within, KalRu. Their architectural connection is the treatment of memory as managed application state rather than an unstructured transcript or a claim of model training.
+The extension, generic KalRu memory/adapter, and Ruru's product context are separate implementations with different roles. Their architectural connection is explicit state and authority, not a claimed extension-to-runtime deployment or source migration.
 
-[Explore the memory case study](docs/memory-engineering.md) for the design progression, or [follow an application request through KalRu/Ruru](https://github.com/abhichkrbrty/abhichkrbrty/blob/main/docs/software-engineering.md).
+## Existing research and the open question
 
-## Scope and current status
+Persistent agent memory is an established field. MemGPT, generative-agent research, retrieval systems, and memory frameworks provide relevant context. MemMapRu's independent priority is visible governance and correction. [The comparative assessment](docs/research-context.md) separates those choices from unmeasured advantages.
 
-The original [research repository](https://github.com/abhichkrbrty/MeMMapruResearch) contains proposals. A separate private Manifest V3 extension contains the later capture/storage/context implementation. Its January–February 2026 development notes report local functionality, including context insertion and browser-model extraction. Those are historical development milestones, not a current browser compatibility test, Chrome Web Store release, or operational service qualification. Browser-local inference can require model downloads and supported hardware.
+The next question is whether the mechanisms improve real interaction: what is retained correctly, what becomes obsolete, whether corrections take effect, and whether selected context improves the next answer. Storage success is only the beginning of that evaluation.
 
-This public repository contains newly written explanations and diagrams, not the private extension source, extraction prompts, selection heuristics, conversation data, or hosted infrastructure. [Status and source map](docs/implementation-status.md) retains the precise distinctions; [license scope](LICENSE) applies only to intentionally published content and public validation tools.
+## Scope
+
+This public repository presents newly written architecture and case studies. The private extension's committed source and January–February 2026 notes support implemented mechanisms and historical local milestones, not a currently supported store release or hosted service. Browser-local extraction may require model downloads/hardware; context applied to a chat follows that application's provider boundary.
+
+Private prompts, heuristics, source, conversations, and endpoints remain excluded. [Status](docs/implementation-status.md) and [license scope](LICENSE) retain the detailed boundaries.
+
+[KalRu/Ruru context](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/memory-and-context.md) · [Professional research portfolio](https://github.com/abhichkrbrty/abhichkrbrty)
